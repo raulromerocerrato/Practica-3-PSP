@@ -1,0 +1,39 @@
+# Maven
+target/
+dependency-reduced-pom.xml
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
+
+# Compilats
+*.class
+
+# Paquets i artefactes
+*.jar
+*.war
+*.ear
+*.zip
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
+
+# Extensió Java de VS Code (fitxers generats)
+.classpath
+.project
+.settings/
+bin/
+
+# Sistema operatiu
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Fitxers temporals
+*.tmp
+*.bak
+*.swp
+hs_err_pid*
