@@ -7,6 +7,8 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 
 public class ClientHandler implements Runnable {
 
@@ -41,7 +43,7 @@ public class ClientHandler implements Runnable {
             broadcaster.enviarATots("TOTAL|Actualment hi ha " + registry.getTotalClients()
                     + " clients connectats");
 
-            bucleComandes(in, out);
+            bucleComandes(in, out, ip);
 
         } catch (IOException e) {
             System.err.println("Connexió perduda amb " + ip + ": " + e.getMessage());
@@ -74,16 +76,37 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    private void bucleComandes(BufferedReader in, PrintWriter out) throws IOException {
+    private void bucleComandes(BufferedReader in, PrintWriter out, String ip) throws IOException {
         String linia;
         while ((linia = in.readLine()) != null) {
-            String comanda = linia.trim();
+            String[] parts = linia.trim().split("\\s+", 2);
+            String ordre = parts[0].toUpperCase();
 
-            if (comanda.equals("BYE")) {
-                out.println("BYE");
-                break;
+            switch (ordre) {
+                case "TIME":
+                    out.println(LocalTime.now().truncatedTo(ChronoUnit.SECONDS));
+                    break;
+
+                case "ECHO":
+                    if (parts.length < 2 || parts[1].isBlank()) {
+                        out.println("ERROR|Falta el text: ECHO <text>");
+                    } else {
+                        out.println("OK");
+                        broadcaster.enviarATots("MSG|" + ip + ": " + parts[1]);
+                    }
+                    break;
+
+                case "COUNT":
+                    out.println("CLIENTS|" + registry.getTotalClients());
+                    break;
+
+                case "BYE":
+                    out.println("BYE");
+                    return;
+
+                default:
+                    out.println("ERROR|Comanda desconeguda");
             }
-            out.println("ERROR|Comanda desconeguda");
         }
     }
 
