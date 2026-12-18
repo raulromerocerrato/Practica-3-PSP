@@ -49,10 +49,13 @@ public class ClientHandler implements Runnable {
 
         } catch (IOException e) {
             if (!servidor.isAturant()) {
-                System.err.println("Connexió perduda amb " + ip + ": " + e.getMessage());
+                System.out.println("Connexió perduda amb " + ip + ": " + e.getMessage());
             }
         } finally {
             tancarSocket();
+            if (info != null) {
+                netejarClient(info, ip);
+            }
         }
     }
 
@@ -121,6 +124,16 @@ public class ClientHandler implements Runnable {
                     out.println("ERROR|Comanda desconeguda");
             }
         }
+    }
+
+    private void netejarClient(ClientInfo info, String ip) {
+        registry.eliminarClient(info);
+        if (servidor.isAturant()) {
+            return;
+        }
+        broadcaster.enviarATots("CLIENT_LEFT|" + ip + " s'ha desconnectat");
+        broadcaster.enviarATots("TOTAL|Actualment hi ha " + registry.getTotalClients()
+                + " clients connectats");
     }
 
     private void tancarSocket() {
