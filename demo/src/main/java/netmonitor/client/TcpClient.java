@@ -45,8 +45,7 @@ public class TcpClient {
     }
 
     private static void menu(PrintWriter out, BufferedReader in) throws IOException {
-        Scanner teclat = new Scanner(System.in);
-        try {
+        try (Scanner teclat = new Scanner(System.in)) {
             boolean sortir = false;
 
             while (!sortir) {
@@ -85,7 +84,13 @@ public class TcpClient {
                 }
 
                 out.println(comanda);
-                String resposta = in.readLine();
+
+                String resposta;
+                try {
+                    resposta = in.readLine();
+                } catch (IOException e) {
+                    resposta = null;
+                }
 
                 if (resposta == null) {
                     System.out.println("El servidor ha tancat la connexió.");
@@ -97,8 +102,6 @@ public class TcpClient {
                     sortir = true;
                 }
             }
-        } finally {
-            teclat.close();
         }
     }
 

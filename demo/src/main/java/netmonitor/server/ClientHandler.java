@@ -15,11 +15,13 @@ public class ClientHandler implements Runnable {
     private final Socket socket;
     private final ClientRegistry registry;
     private final UdpBroadcaster broadcaster;
+    private final TcpServer servidor;
 
-    public ClientHandler(Socket socket, ClientRegistry registry, UdpBroadcaster broadcaster) {
+    public ClientHandler(Socket socket, ClientRegistry registry, UdpBroadcaster broadcaster, TcpServer servidor) {
         this.socket = socket;
         this.registry = registry;
         this.broadcaster = broadcaster;
+        this.servidor = servidor;
     }
 
     @Override
@@ -46,7 +48,9 @@ public class ClientHandler implements Runnable {
             bucleComandes(in, out, ip);
 
         } catch (IOException e) {
-            System.err.println("Connexió perduda amb " + ip + ": " + e.getMessage());
+            if (!servidor.isAturant()) {
+                System.err.println("Connexió perduda amb " + ip + ": " + e.getMessage());
+            }
         } finally {
             tancarSocket();
         }
@@ -104,6 +108,15 @@ public class ClientHandler implements Runnable {
                     out.println("BYE");
                     return;
 
+                case "SHUTDOWN":
+                    if (socket.getInetAddress().isLoopbackAddress()) {
+                        broadcaster.enviarATots("SERVER_DOWN|El servidor s'apaga");
+                        servidor.aturar();
+                        return;
+                    }
+                    out.println("ERROR|Permís denegat");
+                    break;
+
                 default:
                     out.println("ERROR|Comanda desconeguda");
             }
@@ -111,6 +124,7 @@ public class ClientHandler implements Runnable {
     }
 
     private void tancarSocket() {
+        servidor.alliberarSocket(socket);
         try {
             socket.close();
         } catch (IOException e) {
